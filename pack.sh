@@ -33,6 +33,10 @@ case $out in /*) ;; *) out=$PWD/$out;; esac
 
 cd "$ak3"
 cp -R anykernel.sh version LICENSE META-INF tools "$stage/"
+# The installer checks every file against this list before it flashes anything: Android's unzip
+# ignores the checksums inside a zip, so a damaged kernel would go unnoticed.
+sums=$(cd "$stage" && find * ! -type d -exec sha256sum {} +)
+echo "$sums" > "$stage/SHA256SUMS"
 rm -f "$out"
 (cd "$stage" && zip -qr9 "$out" .)
 echo "$out"
