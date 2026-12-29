@@ -244,6 +244,19 @@ restore_env() {
   done;
   umount -l /dev/random) 2>/dev/null;
 }
+verify_files() {
+  # Android's unzip ignores the checksums inside a zip, so check against the list pack.sh adds
+  local bad bb result;
+  ui_print "Checking files...";
+  bb=$AKHOME/tools/busybox;
+  chmod 755 $bb;
+  result=$($bb sha256sum -c SHA256SUMS);
+  if [ $? != 0 ]; then
+    bad=$(echo "$result" | $bb sed -n 's/: FAILED$//p' | $bb tr '\n' ' ');
+    abort " " "Damaged zip: ${bad:-no valid SHA256SUMS (see pack.sh)}" "Nothing was flashed. Aborting...";
+  fi;
+  ui_print "OK" " ";
+}
 setup_bb() {
   local arch32 bb;
   for arch32 in x86 arm; do
@@ -532,6 +545,7 @@ unzip -o "$ZIPFILE";
 if [ $? != 0 -o ! "$(ls tools)" ]; then
   abort "Unzip failed. Aborting...";
 fi;
+verify_files; # before setup_bb, where some flasher apps swap in their own busybox
 setup_bb;
 if [ $? != 0 -o -z "$(ls bin)" ]; then
   abort "Busybox setup failed. Aborting...";

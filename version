@@ -1,4 +1,7 @@
-Galaxy A55 SM-A556B | One UI 7 (A556BXXSABYI1)
-Flashes the kernel in boot_a, nothing else
+Galaxy A55 (a55x) | LineageOS 24.0
+Flashes the kernel into boot of the running slot, nothing else
+Checks its own files first, a damaged zip flashes nothing
+Refuses a ROM whose own kernel was built from another kernel commit
+Checks the written image and puts the previous one back if writing fails
 Authors: der-meddler & Claude
-Source: github.com/allmycodeisfromllm/A556B-source
+Source: github.com/LineageOS/android_kernel_samsung_a55x (lineage-24.0)
